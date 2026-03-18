@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YCM Admin — License Manager</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --red:#FF3B1F;--red2:#cc2e16;--gold:#FFB020;
+  --dark:#080808;--dark2:#111;--dark3:#181818;--dark4:#1f1f1f;
+  --border:#252525;--border2:#2e2e2e;
+  --text:#F0EEE8;--text2:#999;--text3:#555;
+  --green:#00D46A;
+  --mono:'Space Mono',monospace;
+  --display:'Bebas Neue',sans-serif;
+  --body:'DM Sans',sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--dark);color:var(--text);font-family:var(--body);min-height:100vh;padding:24px;}
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");pointer-events:none;z-index:0;opacity:0.4;}
+
+.wrap{position:relative;z-index:1;max-width:1000px;margin:0 auto;}
+
+/* topbar */
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:32px;padding-bottom:20px;border-bottom:1px solid var(--border);}
+.brand{font-family:var(--display);font-size:22px;letter-spacing:2px;}
+.brand span{color:var(--gold);}
+.back-link{font-family:var(--mono);font-size:10px;color:var(--text3);letter-spacing:2px;text-decoration:none;text-transform:uppercase;cursor:pointer;}
+.back-link:hover{color:var(--text2);}
+
+/* login gate */
+.gate{max-width:400px;margin:80px auto 0;}
+.card{background:var(--dark2);border:1px solid var(--border2);border-radius:8px;padding:28px;position:relative;overflow:hidden;margin-bottom:20px;}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);}
+.card-label{font-family:var(--mono);font-size:10px;color:var(--text3);letter-spacing:3px;text-transform:uppercase;margin-bottom:20px;}
+
+/* fields */
+.field{margin-bottom:14px;}
+.field label{display:block;font-family:var(--mono);font-size:10px;letter-spacing:2px;color:var(--text2);text-transform:uppercase;margin-bottom:7px;}
+.field input,.field select{width:100%;background:var(--dark3);border:1px solid var(--border2);border-radius:5px;padding:12px 14px;font-family:var(--mono);font-size:13px;color:var(--text);outline:none;transition:border-color 0.2s;}
+.field input:focus,.field select:focus{border-color:var(--gold);}
+.field select option{background:var(--dark3);}
+
+.btn{width:100%;padding:13px;background:var(--gold);color:var(--dark);border:none;border-radius:5px;font-family:var(--display);font-size:18px;letter-spacing:2px;cursor:pointer;transition:opacity 0.2s;}
+.btn:hover{opacity:0.85;}
+.btn.red{background:var(--red);color:#fff;}
+.btn.sm{padding:10px 16px;width:auto;font-size:14px;}
+.btn.outline{background:transparent;border:1px solid var(--border2);color:var(--text2);font-family:var(--mono);font-size:11px;letter-spacing:1px;text-transform:uppercase;}
+.btn.outline:hover{border-color:var(--text2);}
+
+.alert{display:none;margin-top:12px;padding:12px 14px;border-radius:5px;font-family:var(--mono);font-size:11px;line-height:1.7;}
+.alert.show{display:block;}
+.alert.error{background:rgba(255,59,31,0.07);border:1px solid rgba(255,59,31,0.25);color:#ff7060;}
+.alert.success{background:rgba(0,212,106,0.07);border:1px solid rgba(0,212,106,0.25);color:var(--green);}
+.alert.warn{background:rgba(255,176,32,0.07);border:1px solid rgba(255,176,32,0.25);color:var(--gold);}
+
+/* dashboard */
+#dashboard{display:none;}
+
+/* stats row */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px;}
+.stat{background:var(--dark2);border:1px solid var(--border);border-radius:6px;padding:16px;}
+.stat-k{font-family:var(--mono);font-size:9px;letter-spacing:2px;color:var(--text3);text-transform:uppercase;margin-bottom:6px;}
+.stat-v{font-family:var(--display);font-size:32px;letter-spacing:1px;}
+.stat-v.green{color:var(--green);}
+.stat-v.gold{color:var(--gold);}
+.stat-v.red{color:var(--red);}
+
+/* grid layout */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;}
+
+/* gen code */
+.code-display{background:var(--dark3);border:1px solid var(--border2);border-radius:5px;padding:14px;font-family:var(--mono);font-size:18px;font-weight:700;color:var(--gold);letter-spacing:3px;text-align:center;margin-bottom:10px;}
+
+.btn-row{display:flex;gap:8px;margin-bottom:10px;}
+.btn-row .btn{flex:1;}
+
+/* table */
+.tbl-wrap{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:11px;}
+thead th{text-align:left;padding:10px 12px;background:var(--dark3);color:var(--text3);letter-spacing:1px;text-transform:uppercase;border-bottom:1px solid var(--border2);white-space:nowrap;}
+tbody td{padding:11px 12px;border-bottom:1px solid var(--border);color:var(--text);vertical-align:middle;}
+tbody tr:hover td{background:rgba(255,255,255,0.015);}
+tbody tr:last-child td{border-bottom:none;}
+
+.tag{display:inline-block;padding:3px 8px;border-radius:3px;font-size:10px;font-weight:700;letter-spacing:1px;}
+.tag.active{background:rgba(0,212,106,0.12);color:var(--green);}
+.tag.expired{background:rgba(255,59,31,0.12);color:var(--red);}
+.tag.expiring{background:rgba(255,176,32,0.12);color:var(--gold);}
+.tag.inactive{background:rgba(255,255,255,0.05);color:var(--text3);}
+
+.action-btn{background:none;border:none;color:var(--text3);cursor:pointer;font-size:13px;padding:2px 5px;transition:color 0.2s;}
+.action-btn:hover{color:var(--red);}
+.action-btn.toggle:hover{color:var(--green);}
+
+.empty{text-align:center;padding:32px;color:var(--text3);font-family:var(--mono);font-size:12px;}
+
+.spin{display:inline-block;width:12px;height:12px;border:2px solid rgba(255,255,255,0.3);border-top-color:#000;border-radius:50%;animation:spin 0.6s linear infinite;vertical-align:middle;margin-right:5px;}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* search */
+.search-row{display:flex;gap:10px;margin-bottom:16px;align-items:center;}
+.search-row input{flex:1;background:var(--dark3);border:1px solid var(--border2);border-radius:5px;padding:10px 14px;font-family:var(--mono);font-size:12px;color:var(--text);outline:none;}
+.search-row input:focus{border-color:var(--gold);}
+
+@media(max-width:700px){
+  .stats{grid-template-columns:1fr 1fr;}
+  .grid2{grid-template-columns:1fr;}
+  .grid3{grid-template-columns:1fr 1fr;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <div class="brand">YCM <span>ADMIN</span></div>
+    <a class="back-link" href="/">← Back to Tool</a>
+  </div>
+
+  <!-- LOGIN GATE -->
+  <div id="gate" class="gate">
+    <div class="card">
+      <div class="card-label">// Admin Access</div>
+      <div class="field">
+        <label>Admin Password</label>
+        <input type="password" id="pass-in" placeholder="Enter password" onkeydown="if(event.key==='Enter')login()">
+      </div>
+      <button class="btn" onclick="login()">UNLOCK</button>
+      <div class="alert" id="gate-alert"></div>
+    </div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div id="dashboard">
+
+    <!-- Stats -->
+    <div class="stats">
+      <div class="stat"><div class="stat-k">Total Licenses</div><div class="stat-v" id="st-total">0</div></div>
+      <div class="stat"><div class="stat-k">Active</div><div class="stat-v green" id="st-active">0</div></div>
+      <div class="stat"><div class="stat-k">Expiring Soon</div><div class="stat-v gold" id="st-expiring">0</div></div>
+      <div class="stat"><div class="stat-k">Expired</div><div class="stat-v red" id="st-expired">0</div></div>
+    </div>
+
+    <div class="grid2">
+
+      <!-- Generate + Add -->
+      <div class="card">
+        <div class="card-label">// Generate & Add License</div>
+
+        <div class="code-display" id="gen-code">YCM-????-?????</div>
+        <div class="btn-row">
+          <button class="btn sm" onclick="genCode()">↻ Generate</button>
+          <button class="btn sm outline" onclick="copyCode()">Copy</button>
+        </div>
+
+        <div class="grid3" style="margin-bottom:12px">
+          <div class="field">
+            <label>Buyer Name</label>
+            <input type="text" id="add-buyer" placeholder="Ali Hassan">
+          </div>
+          <div class="field">
+            <label>Plan</label>
+            <select id="add-plan">
+              <option value="30-Day">30-Day</option>
+              <option value="90-Day" selected>90-Day</option>
+              <option value="180-Day">180-Day</option>
+              <option value="365-Day">365-Day</option>
+              <option value="Lifetime">Lifetime</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Days</label>
+            <input type="number" id="add-days" value="90" min="1">
+          </div>
+        </div>
+        <div class="field" style="margin-bottom:14px">
+          <label>Etsy Order # (optional)</label>
+          <input type="text" id="add-order" placeholder="1234567890">
+        </div>
+
+        <button class="btn red" onclick="addLicense()">+ ADD LICENSE</button>
+        <div class="alert" id="add-alert"></div>
+      </div>
+
+      <!-- Quick Actions -->
+      <div class="card">
+        <div class="card-label">// Quick Actions</div>
+        <button class="btn outline" style="width:100%;margin-bottom:10px" onclick="exportCSV()">⬇ Export All as CSV</button>
+        <button class="btn outline" style="width:100%;margin-bottom:10px" onclick="loadLicenses()">↻ Refresh Table</button>
+
+        <div style="margin-top:20px">
+          <div class="card-label">// Change Password</div>
+          <div class="field">
+            <label>New Password</label>
+            <input type="password" id="new-pass" placeholder="Min 6 characters">
+          </div>
+          <button class="btn outline" style="width:100%" onclick="changePass()">Save Password</button>
+          <div class="alert" id="pass-alert"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- License Table -->
+    <div class="card">
+      <div class="card-label">// All Licenses</div>
+      <div class="search-row">
+        <input type="text" id="search-in" placeholder="Search by code or buyer name..." oninput="filterTable()">
+        <select id="filter-status" onchange="filterTable()" style="background:var(--dark3);border:1px solid var(--border2);border-radius:5px;padding:10px 12px;font-family:var(--mono);font-size:11px;color:var(--text);outline:none;cursor:pointer">
+          <option value="all">All Status</option>
+          <option value="active">Active</option>
+          <option value="expiring">Expiring</option>
+          <option value="expired">Expired</option>
+        </select>
+      </div>
+      <div class="tbl-wrap">
+        <table id="lic-table">
+          <thead><tr>
+            <th>Code</th><th>Buyer</th><th>Plan</th>
+            <th>Purchase</th><th>Expires</th>
+            <th>Status</th><th>Uses</th><th>Last Used</th><th>Actions</th>
+          </tr></thead>
+          <tbody id="tbl-body"><tr><td colspan="9" class="empty">Loading...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div><!-- /dashboard -->
+</div>
+
+<script>
+const SUPABASE_URL = 'https://doglvwrfiykkmckzidbh.supabase.co';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRvZ2x2d3JmaXlra21ja3ppZGJoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM4MTk4NzAsImV4cCI6MjA4OTM5NTg3MH0.UTZjIxDyOQWOWUtPgukV1yvVjE3NHOQYytY7et8tl8Y';
+const PASS_KEY = 'ycm_admin_password';
+const DEFAULT_PASS = 'admin1234'; // ← CHANGE THIS FIRST
+
+let allLicenses = [];
+
+function getPass(){ return localStorage.getItem(PASS_KEY)||DEFAULT_PASS; }
+
+function showAlert(id,type,msg){
+  const el=document.getElementById(id);
+  el.className='alert show '+type;
+  el.innerHTML=msg.replace(/\n/g,'<br>');
+}
+
+// ── LOGIN ───────────────────────────────────────────────────────
+function login(){
+  const p=document.getElementById('pass-in').value;
+  if(p===getPass()){
+    document.getElementById('gate').style.display='none';
+    document.getElementById('dashboard').style.display='block';
+    loadLicenses();
+    genCode();
+  } else {
+    showAlert('gate-alert','error','✗ Wrong password.');
+  }
+}
+
+// ── SUPABASE ────────────────────────────────────────────────────
+async function sbFetch(path,opts={}){
+  const res=await fetch(SUPABASE_URL+'/rest/v1/'+path,{
+    ...opts,
+    headers:{
+      'apikey':SUPABASE_KEY,
+      'Authorization':'Bearer '+SUPABASE_KEY,
+      'Content-Type':'application/json',
+      'Prefer':opts.prefer||'return=representation',
+      ...(opts.headers||{})
+    }
+  });
+  const txt=await res.text();
+  return txt?JSON.parse(txt):null;
+}
+
+// ── LOAD ────────────────────────────────────────────────────────
+async function loadLicenses(){
+  try{
+    const rows=await sbFetch('licenses?select=*&order=purchase_date.desc');
+    allLicenses=rows||[];
+    renderTable(allLicenses);
+    updateStats(allLicenses);
+  }catch(e){
+    document.getElementById('tbl-body').innerHTML='<tr><td colspan="9" class="empty">Error loading. Check connection.</td></tr>';
+  }
+}
+
+function updateStats(rows){
+  const now=new Date();
+  let active=0,expiring=0,expired=0;
+  rows.forEach(r=>{
+    const exp=new Date(r.expiry_date);
+    const dl=Math.ceil((exp-now)/86400000);
+    if(!r.is_active||dl<=0) expired++;
+    else if(dl<=7) expiring++;
+    else active++;
+  });
+  document.getElementById('st-total').textContent=rows.length;
+  document.getElementById('st-active').textContent=active;
+  document.getElementById('st-expiring').textContent=expiring;
+  document.getElementById('st-expired').textContent=expired;
+}
+
+function renderTable(rows){
+  const tbody=document.getElementById('tbl-body');
+  if(!rows.length){
+    tbody.innerHTML='<tr><td colspan="9" class="empty">No licenses yet. Add one above.</td></tr>';
+    return;
+  }
+  const now=new Date();
+  tbody.innerHTML=rows.map(r=>{
+    const exp=new Date(r.expiry_date);
+    const dl=Math.ceil((exp-now)/86400000);
+    const isExp=!r.is_active||dl<=0;
+    const isSoon=!isExp&&dl<=7;
+    const tagC=isExp?'expired':isSoon?'expiring':'active';
+    const tagT=isExp?'Expired':isSoon?`${dl}d left`:'Active';
+    const pur=new Date(r.purchase_date).toLocaleDateString('en-GB');
+    const expS=exp.toLocaleDateString('en-GB');
+    const lastU=r.last_used?new Date(r.last_used).toLocaleDateString('en-GB'):'—';
+    return `<tr>
+      <td style="color:var(--gold);font-weight:700">${r.code}</td>
+      <td>${r.buyer||'—'}</td>
+      <td>${r.plan||'—'}</td>
+      <td>${pur}</td>
+      <td>${expS}</td>
+      <td><span class="tag ${tagC}">${tagT}</span></td>
+      <td>${r.verify_count||0}×</td>
+      <td>${lastU}</td>
+      <td>
+        <button class="action-btn toggle" title="Toggle Active" onclick="toggleLic('${r.id}',${r.is_active})">⊙</button>
+        <button class="action-btn" title="Delete" onclick="delLic('${r.id}','${r.code}')">✕</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function filterTable(){
+  const q=document.getElementById('search-in').value.toLowerCase();
+  const f=document.getElementById('filter-status').value;
+  const now=new Date();
+  const filtered=allLicenses.filter(r=>{
+    const exp=new Date(r.expiry_date);
+    const dl=Math.ceil((exp-now)/86400000);
+    const isExp=!r.is_active||dl<=0;
+    const isSoon=!isExp&&dl<=7;
+    const status=isExp?'expired':isSoon?'expiring':'active';
+    const matchQ=!q||(r.code||'').toLowerCase().includes(q)||(r.buyer||'').toLowerCase().includes(q);
+    const matchF=f==='all'||status===f;
+    return matchQ&&matchF;
+  });
+  renderTable(filtered);
+}
+
+// ── GENERATE ────────────────────────────────────────────────────
+function genCode(){
+  const now=new Date();
+  const mm=String(now.getMonth()+1).padStart(2,'0');
+  const yy=String(now.getFullYear()).slice(-2);
+  const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let r='';
+  for(let i=0;i<5;i++) r+=chars[Math.floor(Math.random()*chars.length)];
+  const code=`YCM-${mm}${yy}-${r}`;
+  document.getElementById('gen-code').textContent=code;
+  return code;
+}
+
+function copyCode(){
+  const c=document.getElementById('gen-code').textContent;
+  navigator.clipboard.writeText(c).catch(()=>{});
+  const btn=event.target;
+  btn.textContent='Copied!';
+  setTimeout(()=>{btn.textContent='Copy';},1500);
+}
+
+// ── ADD ─────────────────────────────────────────────────────────
+async function addLicense(){
+  const code=document.getElementById('gen-code').textContent.trim();
+  const buyer=document.getElementById('add-buyer').value.trim();
+  const plan=document.getElementById('add-plan').value;
+  const days=parseInt(document.getElementById('add-days').value)||90;
+  const order=document.getElementById('add-order').value.trim();
+  const btn=event.target;
+
+  if(!/^YCM-\d{4}-[A-Z0-9]{5}$/.test(code)){
+    showAlert('add-alert','error','✗ Generate a valid code first.');return;
+  }
+
+  btn.disabled=true;
+  btn.innerHTML='<span class="spin"></span> Adding...';
+
+  const now=new Date();
+  const exp=new Date(now);
+  // Lifetime = 9999 days
+  exp.setDate(exp.getDate()+(plan==='Lifetime'?9999:days));
+
+  try{
+    await sbFetch('licenses',{
+      method:'POST',
+      body:JSON.stringify({
+        code,buyer,plan,days:plan==='Lifetime'?9999:days,
+        order_id:order||null,
+        expiry_date:exp.toISOString(),
+        is_active:true,verify_count:0
+      })
+    });
+    showAlert('add-alert','success',`✓ License added!\nCode: ${code}\nExpires: ${exp.toLocaleDateString('en-GB')}`);
+    loadLicenses();
+    genCode();
+    document.getElementById('add-buyer').value='';
+    document.getElementById('add-order').value='';
+  }catch(e){
+    const msg=e.message||'';
+    if(msg.includes('duplicate')) showAlert('add-alert','error','✗ This code already exists. Generate a new one.');
+    else showAlert('add-alert','error','✗ Error adding license. Try again.');
+  }
+  btn.disabled=false;btn.innerHTML='+ ADD LICENSE';
+}
+
+// ── TOGGLE / DELETE ──────────────────────────────────────────────
+async function toggleLic(id,isActive){
+  try{
+    await sbFetch(`licenses?id=eq.${id}`,{
+      method:'PATCH',prefer:'return=minimal',
+      body:JSON.stringify({is_active:!isActive})
+    });
+    loadLicenses();
+  }catch(e){alert('Error updating license.');}
+}
+
+async function delLic(id,code){
+  if(!confirm(`Delete license ${code}?\nThis cannot be undone.`))return;
+  try{
+    await sbFetch(`licenses?id=eq.${id}`,{method:'DELETE',prefer:'return=minimal'});
+    loadLicenses();
+  }catch(e){alert('Error deleting.');}
+}
+
+// ── EXPORT ──────────────────────────────────────────────────────
+function exportCSV(){
+  if(!allLicenses.length){alert('No licenses to export.');return;}
+  const hdr='Code,Buyer,Plan,Days,Order,Purchase Date,Expiry Date,Active,Verify Count,Last Used\n';
+  const rows=allLicenses.map(r=>
+    `${r.code},"${r.buyer||''}","${r.plan||''}",${r.days||''},${r.order_id||''},`+
+    `${new Date(r.purchase_date).toLocaleDateString('en-GB')},`+
+    `${new Date(r.expiry_date).toLocaleDateString('en-GB')},`+
+    `${r.is_active?'Yes':'No'},${r.verify_count||0},`+
+    `"${r.last_used?new Date(r.last_used).toLocaleString():''}"`
+  ).join('\n');
+  const blob=new Blob([hdr+rows],{type:'text/csv'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=`ycm_licenses_${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+}
+
+// ── PASSWORD ─────────────────────────────────────────────────────
+function changePass(){
+  const np=document.getElementById('new-pass').value;
+  if(!np||np.length<6){showAlert('pass-alert','error','✗ Min 6 characters.');return;}
+  localStorage.setItem(PASS_KEY,np);
+  showAlert('pass-alert','success','✓ Password changed.');
+  document.getElementById('new-pass').value='';
+}
+
+document.getElementById('pass-in').addEventListener('keydown',e=>{
+  if(e.key==='Enter')login();
+});
+</script>
+</body>
+</html>

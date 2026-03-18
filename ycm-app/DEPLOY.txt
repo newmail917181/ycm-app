@@ -1,0 +1,51 @@
+YCM WEB APP — VERCEL DEPLOYMENT GUIDE
+======================================
+
+FILES IN THIS FOLDER:
+  public/index.html   → Buyer tool (main page)
+  public/admin.html   → Your admin panel
+  vercel.json         → Vercel config (don't edit)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+STEP 1 — System Prompt add karo
+  public/index.html kholo
+  Line dhundo:
+    [PASTE YOUR COMPLETE SYSTEM PROMPT JSON CONTENT HERE]
+  Apna poora system prompt wahan paste karo
+
+STEP 2 — Admin password change karo
+  public/admin.html kholo
+  Line dhundo:
+    const DEFAULT_PASS = 'admin1234';
+  Apna password likho
+
+STEP 3 — Vercel par deploy karo
+  1. vercel.com → Login
+  2. "Add New Project" click karo
+  3. "Deploy without Git" → is poori folder ko drag & drop karo
+  4. Deploy click karo
+  5. URL milega: https://ycm-xxxx.vercel.app
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+BUYER KO KAISE USE KARNA HAI:
+  1. License code do (admin panel se generate karo)
+  2. Tool URL do: https://ycm-xxxx.vercel.app
+  3. Buyer apna Anthropic API key khud laata hai
+     (console.anthropic.com — free account)
+
+ADMIN PANEL:
+  https://ycm-xxxx.vercel.app/admin.html
+  Password: jo aapne set kiya
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+SECURITY — YEH SYSTEM KAISE PROTECT KARTA HAI:
+  ✓ System prompt kabhi buyer ke paas nahi jaata
+  ✓ Tool sirf website par chalta hai
+  ✓ License expire → tool automatically band
+  ✓ API calls buyer ke khud ke account se hoti hain
+  ✓ Aap kisi bhi waqt license deactivate kar sakte ho
+
+======================================
